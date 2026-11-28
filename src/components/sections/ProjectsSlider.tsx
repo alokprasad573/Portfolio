@@ -26,7 +26,7 @@ import {
 import { DoomButton } from "@/components/ui/Button";
 import { EditorialFrame } from "@/components/ui/EditorialFrame";
 import { SectionHeader } from "@/components/ui/SectionHeader";
-import type { ProjectCategory, ProjectItem } from "@/types/portfolio";
+import type { ProjectCategory } from "@/types/portfolio";
 
 registerDoomsdayGsap();
 
@@ -39,14 +39,13 @@ const CATEGORIES: readonly ProjectCategory[] = [
 ];
 
 interface ProjectsSliderProps {
-  activeIndex: number;
+  activeIndex?: number;
   onActiveIndexChange: (index: number) => void;
   modalProjectId: string | null;
   onModalProjectChange: (projectId: string | null) => void;
 }
 
 export function ProjectsSlider({
-  activeIndex,
   onActiveIndexChange,
   modalProjectId,
   onModalProjectChange,
@@ -87,9 +86,6 @@ export function ProjectsSlider({
     filteredActivePos,
     Math.max(0, filteredEntries.length - 1),
   );
-
-  const currentProject: ProjectItem =
-    filteredEntries[safePos]?.project ?? PROJECTS[activeIndex] ?? PROJECTS[0];
 
   const modalProject = useMemo(
     () =>
@@ -232,20 +228,15 @@ export function ProjectsSlider({
         prefersReduced ? "min-h-dvh" : "h-dvh"
       }`}
     >
-      {/* Dynamic dark graded screenshot backdrop */}
+      {/* Static atmospheric emerald depth backdrop (zero per-card image decode hitch during horizontal scrub) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 opacity-[0.06] transition-opacity duration-500"
-      >
-        <Image
-          src={currentProject.screenshot}
-          alt=""
-          fill
-          loading="eager"
-          sizes="100vw"
-          className="object-cover object-top scale-105 contrast-125 grayscale"
-        />
-      </div>
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 42%, rgba(40, 97, 60, 0.14) 0%, rgba(16, 22, 18, 0.45) 52%, transparent 80%)",
+        }}
+      />
       <div
         aria-hidden="true"
         className="vignette-heavy pointer-events-none absolute inset-0 z-0"
@@ -343,9 +334,9 @@ export function ProjectsSlider({
                             src={project.screenshot}
                             alt={`${project.name} production interface screenshot`}
                             fill
-                            sizes="(max-width: 768px) 88vw, 44vw"
+                            sizes="(max-width: 768px) 86vw, 40vw"
                             className="object-cover object-top"
-                            priority={project.indexLabel === "001"}
+                            loading={localIdx <= 1 ? "eager" : "lazy"}
                           />
                         </div>
                         <div
@@ -520,7 +511,7 @@ export function ProjectsSlider({
         createPortal(
           <div
             ref={modalBackdropRef}
-            className="fixed inset-0 z-[110] flex items-center justify-center bg-void/92 p-4 backdrop-blur-md md:p-8"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-void/95 p-4 md:p-8"
             role="presentation"
             onClick={() => onModalProjectChange(null)}
           >

@@ -80,7 +80,7 @@ export function TopNavigation({
       ref={headerRef}
       inert={!isInteractive}
       aria-hidden={!isInteractive}
-      className="fixed inset-x-0 top-0 z-50 border-b border-bronze/60 bg-void/92 backdrop-blur-md opacity-0 invisible pointer-events-none"
+      className="fixed inset-x-0 top-0 z-50 border-b border-bronze/60 bg-void/96 opacity-0 invisible pointer-events-none"
     >
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-10">
         {/* Callsign & Sector Metadata */}

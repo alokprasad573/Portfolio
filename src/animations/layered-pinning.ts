@@ -75,11 +75,26 @@ export function createLayeredPinning(
       }
     });
 
-    const ro = new ResizeObserver(() => {
-      scheduleScrollRefresh();
+    const lastHeights = new WeakMap<Element, number>();
+    const ro = new ResizeObserver((entries) => {
+      let changed = false;
+      for (const entry of entries) {
+        const nextH = Math.round(entry.contentRect.height);
+        const prevH = lastHeights.get(entry.target);
+        if (prevH === undefined || Math.abs(nextH - prevH) > 2) {
+          lastHeights.set(entry.target, nextH);
+          changed = true;
+        }
+      }
+      if (changed) {
+        scheduleScrollRefresh();
+      }
     });
 
-    observedStages.forEach((el) => ro.observe(el));
+    observedStages.forEach((el) => {
+      lastHeights.set(el, el.offsetHeight);
+      ro.observe(el);
+    });
 
     return () => {
       ro.disconnect();

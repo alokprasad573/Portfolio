@@ -96,7 +96,7 @@ export function MobileDrawer({
       aria-label="Site navigation drawer"
       aria-hidden={!open}
       inert={!open}
-      className={`fixed inset-0 z-[90] flex flex-col justify-between bg-void/98 px-6 pt-20 pb-10 opacity-0 backdrop-blur-lg lg:hidden ${
+      className={`fixed inset-0 z-[90] flex flex-col justify-between bg-void/98 px-6 pt-20 pb-10 opacity-0 lg:hidden ${
         open ? "pointer-events-auto" : "pointer-events-none"
       }`}
     >

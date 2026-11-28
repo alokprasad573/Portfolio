@@ -223,7 +223,7 @@ function DoomsdayShellContent() {
           const isContact = panel.id === "contact";
           const layerShadow =
             idx > 0
-              ? "border-t border-bronze/40 shadow-[0_-24px_64px_rgba(0,0,0,0.82)]"
+              ? "border-t border-bronze/40 shadow-[0_-10px_24px_rgba(0,0,0,0.72)]"
               : "";
 
           if (isProjects && !reducedMotion) {

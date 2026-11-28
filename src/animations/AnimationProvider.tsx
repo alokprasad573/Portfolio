@@ -66,7 +66,17 @@ export function AnimationProvider({
 
   const lenisRef = useRef<Lenis | null>(null);
   const panelsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const panelHeightsRef = useRef<number[]>([]);
+  const viewportHeightRef = useRef<number>(900);
   const lockKeysRef = useRef<Set<string>>(new Set(["preloader"]));
+
+  const measurePanels = useCallback(() => {
+    if (typeof window === "undefined") return;
+    viewportHeightRef.current = window.innerHeight || 900;
+    panelHeightsRef.current = panelsRef.current.map(
+      (el) => el?.offsetHeight ?? 0,
+    );
+  }, []);
 
   const setScrollLock = useCallback((key: string, locked: boolean) => {
     const keys = lockKeysRef.current;
@@ -87,28 +97,34 @@ export function AnimationProvider({
       setPreloaderCompleteState(ready);
       setScrollLock("preloader", !ready);
       if (ready) {
+        measurePanels();
         scheduleScrollRefresh();
       }
     },
-    [setScrollLock],
+    [measurePanels, setScrollLock],
   );
 
-  const registerPanels = useCallback((panels: (HTMLDivElement | null)[]) => {
-    panelsRef.current = panels;
-  }, []);
+  const registerPanels = useCallback(
+    (panels: (HTMLDivElement | null)[]) => {
+      panelsRef.current = panels;
+      measurePanels();
+    },
+    [measurePanels],
+  );
 
-  const updateActiveSectionFromScroll = useCallback(() => {
-    const panels = panelsRef.current;
-    if (panels.length === 0) return;
+  const updateActiveSectionFromScroll = useCallback((scrollPos?: number) => {
+    const heights = panelHeightsRef.current;
+    if (heights.length === 0) return;
 
+    const currentY = scrollPos ?? window.scrollY;
     const probeY =
-      window.scrollY +
-      window.innerHeight * MOTION_CONFIG.thresholds.activeSectionProbeRatio;
+      currentY +
+      viewportHeightRef.current * MOTION_CONFIG.thresholds.activeSectionProbeRatio;
     let offset = 0;
     let currentId: NavSectionId = NAV_ITEMS[0].id;
 
     for (let i = 0; i < NAV_ITEMS.length; i += 1) {
-      const h = panels[i]?.offsetHeight ?? 0;
+      const h = heights[i] ?? 0;
       if (probeY >= offset) {
         currentId = NAV_ITEMS[i].id;
       }
@@ -120,6 +136,16 @@ export function AnimationProvider({
 
   useEffect(() => {
     registerDoomsdayGsap();
+    measurePanels();
+
+    const ro = new ResizeObserver(() => {
+      measurePanels();
+    });
+    panelsRef.current.forEach((el) => {
+      if (el) ro.observe(el);
+    });
+    const onResize = () => measurePanels();
+    window.addEventListener("resize", onResize, { passive: true });
 
     let lenis: Lenis | null = null;
     let tick: ((time: number) => void) | null = null;
@@ -149,30 +175,36 @@ export function AnimationProvider({
         lenis.stop();
       }
 
-      lenis.on("scroll", () => {
+      lenis.on("scroll", (e: { scroll: number }) => {
         ScrollTrigger.update();
-        updateActiveSectionFromScroll();
+        updateActiveSectionFromScroll(e.scroll);
       });
 
       tick = (time: number) => {
         lenis?.raf(time * 1000);
       };
       gsap.ticker.add(tick);
-      gsap.ticker.lagSmoothing(0);
+      gsap.ticker.lagSmoothing(500, 33);
     }
 
     const onWindowScroll = () => {
-      updateActiveSectionFromScroll();
+      updateActiveSectionFromScroll(window.scrollY);
     };
-    window.addEventListener("scroll", onWindowScroll, { passive: true });
+    if (reducedMotion) {
+      window.addEventListener("scroll", onWindowScroll, { passive: true });
+    }
     scheduleScrollRefresh();
 
     return () => {
       cancelScheduledScrollRefresh();
-      window.removeEventListener("scroll", onWindowScroll);
+      ro.disconnect();
+      window.removeEventListener("resize", onResize);
+      if (reducedMotion) {
+        window.removeEventListener("scroll", onWindowScroll);
+      }
       teardownLenis();
     };
-  }, [reducedMotion, updateActiveSectionFromScroll]);
+  }, [measurePanels, reducedMotion, updateActiveSectionFromScroll]);
 
   useEffect(() => {
     const lenis = lenisRef.current;
@@ -216,8 +248,9 @@ export function AnimationProvider({
       setActiveSection(id);
 
       let targetY = 0;
+      const heights = panelHeightsRef.current;
       for (let i = 0; i < idx; i += 1) {
-        targetY += panelsRef.current[i]?.offsetHeight ?? 0;
+        targetY += heights[i] || panelsRef.current[i]?.offsetHeight || 0;
       }
 
       scrollToY(targetY);

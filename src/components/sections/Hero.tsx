@@ -229,7 +229,7 @@ export function Hero({
             aria-hidden="true"
             playsInline
             loop
-            preload="auto"
+            preload={preloaderComplete ? "auto" : "metadata"}
             poster={PROFILE.heroVideoPosterSrc}
             className="h-full w-full object-cover object-center md:object-right"
           >
@@ -323,7 +323,7 @@ export function Hero({
               onClick={handleToggleSound}
               aria-pressed={!isMuted}
               aria-label={isMuted ? "Enable trailer audio" : "Mute trailer audio"}
-              className="border-bronze/90 bg-obsidian/75 backdrop-blur-sm"
+              className="border-bronze/90 bg-obsidian/90"
             >
               {isMuted ? (
                 <>

@@ -323,7 +323,7 @@ export function ExperienceTimeline({
         createPortal(
           <div
             ref={certBackdropRef}
-            className="fixed inset-0 z-[110] flex items-center justify-center bg-void/92 p-4 backdrop-blur-md md:p-8"
+            className="fixed inset-0 z-[110] flex items-center justify-center bg-void/95 p-4 md:p-8"
             role="presentation"
             onClick={() => onCertChange(null)}
           >

@@ -52,6 +52,7 @@ export function createSkillsMarquee(
   const proxy = document.createElement("div");
   let offsetX = 0;
   let paused = false;
+  let inView = false;
 
   const updateWidth = () => {
     halfWidth = track.scrollWidth / 2 || 1;
@@ -60,8 +61,16 @@ export function createSkillsMarquee(
   const resizeObserver = new ResizeObserver(updateWidth);
   resizeObserver.observe(track);
 
+  const io = new IntersectionObserver(
+    (entries) => {
+      inView = entries[0]?.isIntersecting ?? true;
+    },
+    { rootMargin: "120px" },
+  );
+  io.observe(viewport);
+
   const tick = (_time: number, deltaMs: number) => {
-    if (paused) return;
+    if (paused || !inView) return;
     offsetX = wrapX(offsetX - (deltaMs / 1000) * 58);
     gsap.set(track, { x: offsetX, force3D: true });
   };
@@ -106,6 +115,7 @@ export function createSkillsMarquee(
       gsap.ticker.remove(tick);
       draggables.forEach((d) => d.kill());
       resizeObserver.disconnect();
+      io.disconnect();
       viewport.removeEventListener("pointerenter", onEnter);
       viewport.removeEventListener("pointerleave", onLeave);
     },

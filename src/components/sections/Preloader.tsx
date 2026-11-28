@@ -13,10 +13,7 @@ interface PreloaderProps {
 }
 
 const PRELOAD_IMAGES = [
-  PROFILE.heroBackdropSrc,
   PROFILE.heroVideoPosterSrc,
-  PROFILE.classifiedBackdropSrc,
-  PROFILE.contactBackdropSrc,
   PROFILE.portraitSrc,
 ] as const;
 

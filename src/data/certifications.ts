@@ -31,11 +31,11 @@ export const CERTIFICATIONS: CertificationItem[] = [
     id: "full-stack-web-development-mern",
     indexLabel: "03",
     title: "Full Stack Web Development (MERN)",
-    provider: "Coding Spoon",
+    provider: "Apna College",
     date: "May 2025",
-    url: "https://skill-certificates.s3.ap-south-2.amazonaws.com/Certificates/coding_spoon_mern.jpg",
+    url: "https://skill-certificates.s3.ap-south-2.amazonaws.com/Certificates/certificate-delta-full-stack-webdevelopment-mern.jpg",
     previewImage:
-      "https://skill-certificates.s3.ap-south-2.amazonaws.com/Certificates/coding_spoon_mern.jpg",
+      "https://skill-certificates.s3.ap-south-2.amazonaws.com/Certificates/certificate-delta-full-stack-webdevelopment-mern.jpg",
     canEmbedImage: true,
     summary:
       "Full-stack web engineering covering React UI architecture, Node.js and Express REST APIs, MongoDB data modeling, authentication, and deployment.",

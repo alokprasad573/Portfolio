@@ -27,15 +27,17 @@ export function EditorialFrame({
         ? "border-silver"
         : "border-gold";
 
-  const frameSizing =
-    size === "modal"
-      ? "max-h-[88dvh] w-[min(92vw,38rem)] lg:w-fit lg:max-w-[min(92vw,66rem)]"
-      : "";
+  const isModal = size === "modal";
+
+  const frameSizing = isModal
+    ? "max-h-[88dvh] w-[min(92vw,38rem)] lg:w-fit lg:max-w-[min(92vw,66rem)]"
+    : "";
 
   return (
     <div
       className={cn(
-        "doom-panel flex flex-col overflow-hidden",
+        "doom-panel flex flex-col",
+        isModal && "overflow-hidden",
         frameSizing,
         className,
       )}
@@ -76,9 +78,10 @@ export function EditorialFrame({
       )}
 
       <div
-        data-lenis-prevent
+        data-lenis-prevent={isModal ? true : undefined}
         className={cn(
-          "min-h-0 flex-1 overflow-y-auto overscroll-contain no-scrollbar",
+          "min-h-0 flex-1",
+          isModal && "overflow-y-auto overscroll-contain no-scrollbar",
           contentClassName,
         )}
       >
